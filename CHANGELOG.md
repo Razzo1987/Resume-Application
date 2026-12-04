@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.4.2] — 2026-12-04
+
+Security release: the bundled dependencies are updated to versions without known vulnerabilities. No change in
+behavior.
+
+### Security
+- Symfony components updated (routing 8.1.12, http-kernel 8.1.13, html-sanitizer 8.2.0, mailer): fixes for
+  CVE-2026-118516 and CVE-2026-133754 (compiled URL matchers and generated URLs with host placeholders),
+  CVE-2026-133751 (mailer `require_tls` bypass) and CVE-2026-118517 (HtmlSanitizer `allowLinkHosts()` bypass).
+- Filament updated to 5.12.4: mounted action authorization bypass, CSS injection through registered color palette
+  shades, hidden pivot attributes exposed in relationship UI state (GHSA-qvqf-qc49-v7f8, GHSA-fr8x-76r5-v8vj,
+  GHSA-qv43-q4qj-j3gv).
+
+### Changed
+- Laravel framework 13.45.0, Livewire 4.4.11 and the other Composer and npm dependencies updated to their latest
+  patch releases; the compiled assets are rebuilt with Bootstrap 5.3.9.
+
 ## [2.4.1] — 2026-11-03
 
 ### Fixed
