@@ -261,7 +261,8 @@ if (! function_exists('resume_updater_handle')) {
 
     function resume_updater_cookie(string $value, int $expires): void
     {
-        $https = ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off';
+        $httpsFlag = $_SERVER['HTTPS'] ?? '';
+        $https = $httpsFlag !== '' && $httpsFlag !== 'off';
 
         setcookie('resume_update', $value, ['expires' => $expires, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
     }
