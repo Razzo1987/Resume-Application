@@ -2,7 +2,7 @@
 # release workflow to install the package with the web installer and run scripts/smoke-test.sh and the end-to-end
 # tests of the site on it. The webroot is mounted on /var/www/html.
 # PHP 8.6 is not supported yet: the installer answers 500 on php:8.6-apache (release run #9).
-FROM php:8.5-apache
+FROM php:8.6-apache
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libwebp-dev \
