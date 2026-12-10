@@ -81,7 +81,13 @@ class LanguagePacks
     {
         $name = Locale::getDisplayName($code, $inLocale ?? $code);
 
-        return $name !== false ? mb_convert_case($name, MB_CASE_TITLE_SIMPLE) : $code;
+        if ($name === false) {
+            return $code;
+        }
+
+        // Without ext-mbstring the Symfony polyfill defines mb_convert_case() but not the MB_CASE_*_SIMPLE
+        // constants; the installer must still render, to list the missing extension in the requirements.
+        return extension_loaded('mbstring') ? mb_convert_case($name, MB_CASE_TITLE_SIMPLE) : ucfirst($name);
     }
 
     /**

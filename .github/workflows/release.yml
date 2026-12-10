@@ -5,7 +5,7 @@ name: Release
 #   tests   - the same checks as the CI (secrets, dependencies, workflows, PHP, end-to-end);
 #   build   - the package, with read-only permissions, then the inspection of its content (scripts/inspect-release.py
 #             and the privacy guard on the extracted files);
-#   apache  - the package installed with the web installer on Apache + PHP 8.4 (scripts/apache), the checks of
+#   apache  - the package installed with the web installer on Apache + PHP (scripts/apache), the checks of
 #             scripts/smoke-test.sh and the end-to-end tests of the site;
 #   sign    - Ed25519 signature of the package (.sig) with the key of the "release" environment, checked against
 #             the public keys of the app, which refuses unsigned downloads;
@@ -156,7 +156,7 @@ jobs:
           unzip -q dist/*.zip -d webroot
           cp webroot/htaccess.dist webroot/.htaccess
           chmod -R a+rwX webroot # Apache runs as www-data in the container
-      - name: Apache + PHP 8.4
+      - name: Apache + PHP
         run: |
           docker build -t resume-apache scripts/apache
           docker run -d --name apache --network host -v "$PWD/webroot:/var/www/html" resume-apache
