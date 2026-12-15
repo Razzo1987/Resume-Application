@@ -142,7 +142,7 @@ class ManageSettings extends Page
                                     ->visible(fn (): bool => app(PrivacyPolicy::class)->isEnabled()),
                             ),
                         Translatable::tabs(fn (string $locale): array => [
-                            RichEditor::make("privacy.text.{$locale}")
+                            Fields::htmlSource(RichEditor::make("privacy.text.{$locale}")
                                 ->label(__('admin.fields.privacy_text'))
                                 ->helperText(__('admin.help.privacy_text'))
                                 ->toolbarButtons([['bold', 'italic', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList'], ['undo', 'redo']])
@@ -153,7 +153,7 @@ class ManageSettings extends Page
                                         ->requiresConfirmation()
                                         ->modalDescription(__('admin.help.use_template'))
                                         ->action(fn (Set $set) => $set("privacy.text.{$locale}", app(PrivacyPolicy::class)->template($locale))),
-                                ),
+                                )),
                         ], 'privacy-texts', missing: fn (string $locale): array => array_values(array_intersect(app(Settings::class)->missingTranslations($locale), ['privacy.text']))),
                     ])
                     ->columnSpanFull(),

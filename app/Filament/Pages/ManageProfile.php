@@ -95,9 +95,9 @@ class ManageProfile extends Page
                         Translatable::tabs(fn (string $locale): array => [
                             TextInput::make("location.{$locale}")->label(__('admin.fields.location'))->helperText(__('admin.help.location'))->maxLength(255),
                             Textarea::make("headlines.{$locale}")->label(__('admin.fields.headlines'))->helperText(__('admin.help.headlines'))->rows(4),
-                            RichEditor::make("bio.{$locale}")
+                            Fields::htmlSource(RichEditor::make("bio.{$locale}")
                                 ->label(__('admin.fields.bio'))
-                                ->toolbarButtons([['bold', 'italic', 'link'], ['h3', 'bulletList', 'orderedList'], ['undo', 'redo']]),
+                                ->toolbarButtons([['bold', 'italic', 'link'], ['h3', 'bulletList', 'orderedList'], ['undo', 'redo']])),
                             TextInput::make("photo_alt.{$locale}")->label(__('admin.fields.image_alt'))->maxLength(255),
                         ], missing: fn (string $locale): array => Profile::current()->missingTranslations($locale)),
                     ])

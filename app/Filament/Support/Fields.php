@@ -8,6 +8,7 @@ use App\Models\Skill;
 use App\Models\SkillCategory;
 use App\Support\Media\ImageOptimizer;
 use App\Themes\ThemeManager;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -17,6 +18,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
@@ -50,24 +52,24 @@ class Fields
     }
 
     /**
-     * Long text (detail pages, articles): headings, lists, quotes, tables and images.
+     * Long text (detail pages, articles): headings, lists, quotes, code, tables and images.
      * Inserted images end up in public/uploads/{directory}, served directly by the web server.
      */
     public static function richText(string $name, string $attachmentsDirectory): RichEditor
     {
-        return RichEditor::make($name)
+        return self::htmlSource(RichEditor::make($name)
             ->toolbarButtons([
                 ['bold', 'italic', 'underline', 'strike', 'link'],
                 ['h2', 'h3'],
-                ['blockquote', 'bulletList', 'orderedList'],
+                ['blockquote', 'code', 'codeBlock', 'bulletList', 'orderedList', 'horizontalRule'],
                 ['table', 'attachFiles'],
-                ['undo', 'redo'],
+                ['clearFormatting', 'undo', 'redo'],
             ])
             ->fileAttachmentsDisk('uploads')
             ->fileAttachmentsDirectory($attachmentsDirectory)
             ->fileAttachmentsVisibility('public')
             ->fileAttachmentsAcceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
-            ->fileAttachmentsMaxSize(8 * 1024);
+            ->fileAttachmentsMaxSize(8 * 1024));
     }
 
     /**
@@ -75,8 +77,28 @@ class Fields
      */
     public static function richSummary(string $name): RichEditor
     {
-        return RichEditor::make($name)
-            ->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList'], ['undo', 'redo']]);
+        return self::htmlSource(RichEditor::make($name)
+            ->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList'], ['undo', 'redo']]));
+    }
+
+    /**
+     * "HTML" action next to the editor label: shows the source of the text and accepts edits to it.
+     * The editor normalizes what it does not support, and the site sanitizes again when rendering.
+     */
+    public static function htmlSource(RichEditor $editor): RichEditor
+    {
+        return $editor->hintAction(
+            Action::make('htmlSource_'.str_replace('.', '_', $editor->getName()))
+                ->label(__('admin.actions.html_source'))
+                ->icon(Heroicon::OutlinedCodeBracket)
+                ->modalHeading(__('admin.actions.html_source'))
+                ->modalDescription(__('admin.help.html_source'))
+                ->fillForm(fn (RichEditor $component): array => ['html' => is_string($component->getState()) ? $component->getState() : ''])
+                ->schema([
+                    Textarea::make('html')->hiddenLabel()->rows(18),
+                ])
+                ->action(fn (array $data, RichEditor $component) => $component->state((string) $data['html'])),
+        );
     }
 
     /**
