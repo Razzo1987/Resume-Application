@@ -88,7 +88,7 @@ jobs:
           php-version: '8.4'
           extensions: intl, mbstring, pdo_mysql, gd, zip, bcmath, fileinfo, sodium
           coverage: none
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           package-manager-cache: false # never reuse a cache in a release build
@@ -166,7 +166,7 @@ jobs:
       - name: Installer, protected files, uploads, cookies and headers
         # sudo: the files written by the installer belong to www-data; the test adds files to uploads/
         run: sudo --preserve-env=DB_HOST,DB_PORT,DB_DATABASE,DB_USERNAME,DB_PASSWORD bash scripts/smoke-test.sh http://127.0.0.1 webroot
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           package-manager-cache: false
