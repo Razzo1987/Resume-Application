@@ -152,7 +152,8 @@ class Fields
      * Skills of an experience or a project, in the order of the skills page (category, then manual order).
      * All the options are loaded: the default limit of 50 would silently hide the others, since the search
      * looks at the title attribute (id) and not at the label. The name column is JSON (one text per language),
-     * so the search is a LIKE on it, as in the admin tables. The category order comes from a subquery, not a
+     * so the search is a LIKE on it, as in the admin tables, forced case-insensitive because MySQL compares
+     * JSON values as binary. The category order comes from a subquery, not a
      * join: Filament loads the selected options with SELECT DISTINCT, where MySQL rejects an ORDER BY on a
      * joined column outside the select list.
      */
@@ -175,7 +176,8 @@ class Fields
             ->multiple()
             ->preload()
             ->optionsLimit(1000)
-            ->searchable(['skills.name']);
+            ->searchable(['skills.name'])
+            ->forceSearchCaseInsensitive();
     }
 
     /**

@@ -24,7 +24,11 @@ class Columns
             ->state(fn (Model $record): ?string => method_exists($record, 't')
                 ? strip_tags((string) $record->t($field, app(Locales::class)->default()))
                 : null)
-            ->searchable(query: fn (Builder $query, string $search): Builder => $query->where($field, 'like', '%'.$search.'%'))
+            // Lowered on both sides: MySQL compares JSON values as binary, so a plain LIKE is case-sensitive.
+            ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereRaw(
+                'lower('.$query->getGrammar()->wrap($field).') like ?',
+                ['%'.mb_strtolower($search).'%'],
+            ))
             ->wrap();
     }
 
