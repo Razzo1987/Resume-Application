@@ -2,6 +2,38 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.5.0] — 2026-12-15
+
+The search engines hear about changed pages on their own (IndexNow), the editors show their HTML source, and the
+skills field in projects and experiences finally lists every skill.
+
+### Added
+- **IndexNow**: with the new toggle in *Settings*, every change to a public page queues its address and a scheduled
+  job tells the search engines that support the protocol (Bing and others; Google does not use it) in one request.
+  The verification key is generated with the toggle and served by the site itself; a button sends the whole sitemap
+  for the first submission, and the cron page shows the outcome of each round.
+- **HTML source** action next to every rich editor: the stored HTML in a modal, editable and written back to the
+  editor. The long-text editor also gains inline code, code block, horizontal rule and clear formatting.
+
+### Fixed
+- The skills field of projects and experiences listed only the first 50 skills (in insertion order) and its search
+  looked at the wrong column, so the others were unreachable. Now every skill is loaded, ordered as the Skills page
+  (category, then manual order), and the search works on the translated name.
+- Searches on translated texts (admin tables and selects) matched only the exact case: MySQL compares JSON values
+  as binary. They are now case-insensitive.
+- `/favicon.ico` answered with a redirect to the PNG variant, which Bing does not follow for favicons: it is now a
+  real `.ico` file (the 32 px icon in an ICO container), served directly with a day of cache.
+
+### Security
+- Laravel framework 13.46.0: operator injection through `whereRelation()`, `wherePivot()` and `whereNot()`, and
+  X-Forwarded-Prefix handling in TrustProxies that could taint generated links (password reset included).
+- guzzlehttp/guzzle 7.17.4 (response header interpretation) and Filament 5.12.5, with the rest of the Composer and
+  npm dependencies on their latest patch releases.
+
+### Changed
+- The release smoke test runs on `php:8.6-apache` (the image no longer bundles mbstring, now compiled in), and the
+  installer shows a missing `ext-mbstring` as a requirement instead of failing.
+
 ## [2.4.2] — 2026-12-04
 
 Security release: the bundled dependencies are updated to versions without known vulnerabilities. No change in
