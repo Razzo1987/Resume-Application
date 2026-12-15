@@ -226,10 +226,15 @@ class ThemeInstaller
                     continue; // folders
                 }
 
-                $prefix = collect($prefixes)->first(fn (string $prefix): bool => str_starts_with($name, $prefix));
-                $relative = $prefix !== null ? substr($name, strlen($prefix)) : null;
+                $prefix = array_find($prefixes, fn (string $prefix): bool => str_starts_with($name, $prefix));
 
-                if ($prefix === null || $relative === null || str_contains($relative, '..') || str_contains($relative, '\\') || $this->isSymlink($zip, $index)
+                if ($prefix === null) {
+                    throw new ThemeException(__('admin.themes.errors.unexpected_file', ['file' => $name]));
+                }
+
+                $relative = substr($name, strlen($prefix));
+
+                if (str_contains($relative, '..') || str_contains($relative, '\\') || $this->isSymlink($zip, $index)
                     || (preg_match(self::THEME_FILES, $relative) !== 1 && preg_match(self::DIST_FILES, $relative) !== 1)) {
                     throw new ThemeException(__('admin.themes.errors.unexpected_file', ['file' => $name]));
                 }
