@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Support;
 
+use App\Models\Skill;
 use App\Support\Media\ImageOptimizer;
 use App\Themes\ThemeManager;
 use Filament\Forms\Components\DatePicker;
@@ -15,6 +16,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
@@ -143,6 +145,32 @@ class Fields
             ->label(__('admin.fields.is_visible'))
             ->helperText(__('admin.help.is_visible'))
             ->default(true);
+    }
+
+    /**
+     * Skills of an experience or a project, in the order of the skills page (category, then manual order).
+     * All the options are loaded: the default limit of 50 would silently hide the others, since the search
+     * looks at the title attribute (id) and not at the label. The name column is JSON (one text per language),
+     * so the search is a LIKE on it, as in the admin tables.
+     */
+    public static function skills(): Select
+    {
+        return Select::make('skills')
+            ->label(__('admin.fields.skills'))
+            ->relationship(
+                'skills',
+                'id',
+                fn (EloquentBuilder $query): EloquentBuilder => $query
+                    ->join('skill_categories', 'skill_categories.id', '=', 'skills.skill_category_id')
+                    ->orderBy('skill_categories.sort_order')
+                    ->orderBy('skills.sort_order')
+                    ->select('skills.*'),
+            )
+            ->getOptionLabelFromRecordUsing(fn (Skill $record): string => (string) $record->t('name'))
+            ->multiple()
+            ->preload()
+            ->optionsLimit(1000)
+            ->searchable(['skills.name']);
     }
 
     /**

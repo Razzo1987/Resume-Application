@@ -7,7 +7,6 @@ use App\Filament\Resources\Organizations\Schemas\OrganizationForm;
 use App\Filament\Support\Fields;
 use App\Filament\Support\Translatable;
 use App\Models\Organization;
-use App\Models\Skill;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -32,13 +31,7 @@ class ExperienceForm
                         ->createOptionForm(OrganizationForm::fields())
                         ->createOptionUsing(fn (array $data): int => Organization::query()->create($data)->getKey()),
                     Fields::period(),
-                    Select::make('skills')
-                        ->label(__('admin.fields.skills'))
-                        ->relationship('skills', 'id')
-                        ->getOptionLabelFromRecordUsing(fn (Skill $record): string => (string) $record->t('name'))
-                        ->multiple()
-                        ->preload()
-                        ->searchable(),
+                    Fields::skills(),
                     Fields::visible(),
                 ])
                 ->columnSpanFull(),
