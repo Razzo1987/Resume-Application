@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Support;
 
 use App\Models\Skill;
+use App\Models\SkillCategory;
 use App\Support\Media\ImageOptimizer;
 use App\Themes\ThemeManager;
 use Filament\Forms\Components\DatePicker;
@@ -151,7 +152,9 @@ class Fields
      * Skills of an experience or a project, in the order of the skills page (category, then manual order).
      * All the options are loaded: the default limit of 50 would silently hide the others, since the search
      * looks at the title attribute (id) and not at the label. The name column is JSON (one text per language),
-     * so the search is a LIKE on it, as in the admin tables.
+     * so the search is a LIKE on it, as in the admin tables. The category order comes from a subquery, not a
+     * join: Filament loads the selected options with SELECT DISTINCT, where MySQL rejects an ORDER BY on a
+     * joined column outside the select list.
      */
     public static function skills(): Select
     {
@@ -161,10 +164,12 @@ class Fields
                 'skills',
                 'id',
                 fn (EloquentBuilder $query): EloquentBuilder => $query
-                    ->join('skill_categories', 'skill_categories.id', '=', 'skills.skill_category_id')
-                    ->orderBy('skill_categories.sort_order')
-                    ->orderBy('skills.sort_order')
-                    ->select('skills.*'),
+                    ->orderBy(
+                        SkillCategory::query()
+                            ->select('sort_order')
+                            ->whereColumn('skill_categories.id', 'skills.skill_category_id'),
+                    )
+                    ->orderBy('skills.sort_order'),
             )
             ->getOptionLabelFromRecordUsing(fn (Skill $record): string => (string) $record->t('name'))
             ->multiple()
