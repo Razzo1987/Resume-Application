@@ -116,5 +116,10 @@ it('links the site icon in the pages and from /favicon.ico', function () {
     Storage::disk('uploads')->assertExists($icon);
     expect(getimagesize(Storage::disk('uploads')->path($icon))[0])->toBe(32);
 
-    $this->get('/favicon.ico')->assertStatus(301)->assertRedirectContains('-32.png');
+    $ico = $this->get('/favicon.ico')->assertOk()->assertHeader('Content-Type', 'image/x-icon');
+    $bytes = (string) file_get_contents($ico->baseResponse->getFile()->getPathname());
+
+    // A real ICO container (no redirect, for Bing) holding one 32×32 PNG image
+    expect(substr($bytes, 0, 6))->toBe(pack('vvv', 0, 1, 1))
+        ->and(substr($bytes, 22, 8))->toBe("\x89PNG\r\n\x1a\n");
 });

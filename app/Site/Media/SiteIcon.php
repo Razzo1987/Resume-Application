@@ -49,6 +49,38 @@ final class SiteIcon
         return $urls;
     }
 
+    /**
+     * Absolute path of the .ico file for /favicon.ico, generated next to the PNG variants when missing.
+     * Bing wants a real icon at the root, served without redirects: the file is the 32×32 PNG wrapped
+     * in an ICO container (PNG-in-ICO), which every consumer of .ico files reads.
+     */
+    public function icoFile(): ?string
+    {
+        $path = $this->settings->get('site.icon');
+        $disk = Storage::disk('uploads');
+
+        if (! is_string($path) || $path === '' || ! $disk->exists($path)) {
+            return null;
+        }
+
+        $ico = (string) preg_replace('/(\.[a-z0-9]+)?$/i', '.ico', $path, 1);
+
+        if ($disk->exists($ico)) {
+            return $disk->path($ico);
+        }
+
+        if ($this->urls() === null) {
+            return null;
+        }
+
+        $png = (string) $disk->get((string) preg_replace('/(\.[a-z0-9]+)?$/i', '-32.png', $path, 1));
+
+        $header = pack('vvv', 0, 1, 1) // ICONDIR: reserved, type icon, one image
+            .pack('CCCCvvVV', 32, 32, 0, 0, 1, 32, strlen($png), 22); // ICONDIRENTRY: 32×32, 32 bpp, data after the 22-byte header
+
+        return $disk->put($ico, $header.$png) ? $disk->path($ico) : null;
+    }
+
     private function resize(string $source, string $target, int $size): bool
     {
         $image = @imagecreatefromstring((string) @file_get_contents($source));
