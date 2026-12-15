@@ -256,6 +256,8 @@ class Cron
         '/^no MaxMind account$/' => 'no_account',
         '/^updated (?<editions>.+)$/' => 'geoip_updated',
         '/^busy$/' => 'busy',
+        '/^nothing to send$/' => 'nothing_to_send',
+        '/^sent (?<count>\d+)$/' => 'indexnow_sent',
         '/^no themes$/' => 'no_themes',
         '/^themes available (?<themes>.+)$/' => 'themes_available',
     ];

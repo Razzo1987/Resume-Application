@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Cron;
 
 use App\Models\StatVisit;
+use App\Site\IndexNow;
 use App\Support\Settings\Settings;
 use App\Support\Stats\Aggregator;
 use App\Support\Stats\GeoIp;
@@ -54,6 +55,9 @@ final class CronJobs
 
             return $updater->needsUpdate() ? 'update available' : 'up to date';
         });
+
+        // Queued IndexNow pings for the pages changed since the last run (one request for the whole batch)
+        $cron->register('indexnow', 10, light: true, run: fn (): string => app(IndexNow::class)->flush());
 
         // Leftover temporary files: interrupted chunked uploads, old partial downloads
         $cron->register('cleanup', 24 * 60, light: true, run: fn (): string => self::cleanup());

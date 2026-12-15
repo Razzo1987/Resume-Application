@@ -4,7 +4,9 @@ namespace App\Filament\Pages;
 
 use App\Filament\Support\Fields;
 use App\Filament\Support\Translatable;
+use App\Site\IndexNow;
 use App\Site\PrivacyPolicy;
+use App\Site\SitemapEntries;
 use App\Site\SiteUrls;
 use App\Support\Languages\Locales;
 use App\Support\Settings\Settings;
@@ -30,6 +32,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Arr;
+use Throwable;
 
 /**
  * Site settings: theme, CV, SEO, footer, printing, contact privacy and structured data.
@@ -166,6 +169,37 @@ class ManageSettings extends Page
                     ])
                     ->columnSpanFull(),
 
+                Section::make(__('admin.sections.indexnow'))
+                    ->description(__('admin.help.indexnow'))
+                    ->schema([
+                        Toggle::make('indexnow.enabled')
+                            ->label(__('admin.fields.indexnow_enabled'))
+                            ->helperText(__('admin.help.indexnow_enabled')),
+                        TextEntry::make('indexnow_key_file')
+                            ->label(__('admin.fields.indexnow_key_file'))
+                            ->state(fn (): string => (string) app(IndexNow::class)->keyFileUrl())
+                            ->helperText(__('admin.help.indexnow_key_file'))
+                            ->url(fn (): ?string => app(IndexNow::class)->keyFileUrl(), shouldOpenInNewTab: true)
+                            ->visible(fn (): bool => app(IndexNow::class)->enabled()),
+                        Actions::make([
+                            Action::make('indexnowSubmitAll')
+                                ->label(__('admin.actions.indexnow_submit_all'))
+                                ->icon(Heroicon::OutlinedPaperAirplane)
+                                ->requiresConfirmation()
+                                ->modalDescription(__('admin.help.indexnow_submit_all'))
+                                ->visible(fn (): bool => app(IndexNow::class)->enabled())
+                                ->action(function (): void {
+                                    try {
+                                        app(IndexNow::class)->submitAll(app(SitemapEntries::class));
+                                        Notification::make()->success()->title(__('admin.messages.indexnow_submitted'))->send();
+                                    } catch (Throwable $exception) {
+                                        Notification::make()->danger()->title(__('admin.messages.indexnow_failed'))->body($exception->getMessage())->send();
+                                    }
+                                }),
+                        ]),
+                    ])
+                    ->columnSpanFull(),
+
                 Section::make(__('admin.sections.seo'))
                     ->schema([
                         Fields::image('seo.og_image', 'seo', 1200, 'jpeg')
@@ -238,6 +272,11 @@ class ManageSettings extends Page
         }
 
         $settings->setMany($values);
+
+        // The key is generated once, when the toggle is first turned on
+        if ($settings->bool('indexnow.enabled')) {
+            app(IndexNow::class)->ensureKey();
+        }
 
         Notification::make()->success()->title(__('admin.messages.saved'))->send();
     }

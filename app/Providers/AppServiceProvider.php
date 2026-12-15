@@ -23,6 +23,7 @@ use App\Site\Blog;
 use App\Site\Cache\PageCache;
 use App\Site\CvData;
 use App\Site\CvFiles;
+use App\Site\IndexNow;
 use App\Site\LastUpdated;
 use App\Site\LayoutFactory;
 use App\Site\Pages;
@@ -99,11 +100,17 @@ class AppServiceProvider extends ServiceProvider
         }
 
         foreach (self::CONTENT_MODELS as $model) {
-            Event::listen(["eloquent.saved: {$model}", "eloquent.deleted: {$model}"], fn () => $this->app->make(PageCache::class)->flush());
+            Event::listen(["eloquent.saved: {$model}", "eloquent.deleted: {$model}"], function (Model $model): void {
+                $this->app->make(PageCache::class)->flush();
+                $this->app->make(IndexNow::class)->queueFor($model);
+            });
         }
 
         // Reordering admin tables updates the order with a single query (without model events)
-        Table::configureUsing(fn (Table $table): Table => $table->afterReordering(fn () => $this->app->make(PageCache::class)->flush()));
+        Table::configureUsing(fn (Table $table): Table => $table->afterReordering(function (): void {
+            $this->app->make(PageCache::class)->flush();
+            $this->app->make(IndexNow::class)->queueHome();
+        }));
 
         // Changed addresses → 301 redirect from the old one to the new one
         Event::listen(['eloquent.updated: '.Project::class, 'eloquent.updated: '.Experience::class, 'eloquent.updated: '.Article::class], function (Model $model): void {

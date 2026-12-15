@@ -22,6 +22,7 @@ final class UrlChangeRedirects
         private readonly Redirects $redirects,
         private readonly SiteUrls $urls,
         private readonly LanguagePacks $packs,
+        private readonly IndexNow $indexNow,
     ) {}
 
     public function slugsChanged(Model $model): void
@@ -44,10 +45,11 @@ final class UrlChangeRedirects
             $new = $after[$locale] ?? null;
 
             if (is_string($old) && $old !== '' && is_string($new) && $new !== '' && $old !== $new) {
-                $this->redirects->remember(
-                    (string) $this->urls->detailPath($key, $old, (string) $locale),
-                    (string) $this->urls->detailPath($key, $new, (string) $locale),
-                );
+                $oldPath = (string) $this->urls->detailPath($key, $old, (string) $locale);
+                $this->redirects->remember($oldPath, (string) $this->urls->detailPath($key, $new, (string) $locale));
+
+                // The old address now answers 301: the ping makes the engines pick the move up quickly
+                $this->indexNow->queue([url($oldPath)]);
             }
         }
     }

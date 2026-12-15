@@ -49,6 +49,8 @@ class Settings
         'stats.retention_months' => 12,               // after how many months the data of single visits is deleted
         'stats.admin_ip_days' => 14,                  // for how many days the admin's IP is not counted in the visits
         'site.timezone' => null,                      // time zone of the site (null = guessed from the default language)
+        'indexnow.enabled' => false,                  // notify search engines of changed pages (IndexNow)
+        'indexnow.key' => null,                       // IndexNow key, generated when the toggle is turned on
     ];
 
     /** Time zone guessed from the country of the default language, until one is chosen in Settings */
