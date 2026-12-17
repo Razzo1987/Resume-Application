@@ -28,6 +28,9 @@ final class Page
         public ?string $robots = null,
         public bool $isCv = false,
         public ?string $section = null,
+        public ?int $imageWidth = null,
+        public ?int $imageHeight = null,
+        public ?string $imageType = null,
     ) {}
 
     public function xDefault(): ?string

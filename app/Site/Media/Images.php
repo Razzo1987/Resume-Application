@@ -52,6 +52,31 @@ final class Images
     }
 
     /**
+     * MIME type of an image (image/webp, image/jpeg...), for og:image:type.
+     */
+    public function mimeType(?string $path): ?string
+    {
+        if ($path === null || $path === '') {
+            return null;
+        }
+
+        $disk = Storage::disk(self::DISK);
+
+        if (! $disk->exists($path)) {
+            return null;
+        }
+
+        $absolute = $disk->path($path);
+
+        /** @var string|null */
+        return Cache::rememberForever('resume.image-type.'.md5($path.'|'.filemtime($absolute)), function () use ($absolute): ?string {
+            $info = @getimagesize($absolute);
+
+            return $info === false ? null : $info['mime'];
+        });
+    }
+
+    /**
      * Attributes ready for an <img> tag (src, width, height), with the values escaped.
      *
      * @param  array<string, string|int>  $attributes  result of attributes()

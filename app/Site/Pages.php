@@ -40,10 +40,11 @@ final class Pages
             canonical: url($this->urls->homePath($locale)),
             alternates: $this->urls->alternates(fn (string $code): string => $this->urls->homePath($code)),
             ogType: 'profile',
-            image: $this->defaultImage(),
             imageAlt: $profile->t('photo_alt', $locale) ?? $profile->full_name,
             isCv: true,
         );
+
+        $this->shareImage($page, null);
 
         $page->jsonLd = [$this->structuredData->cvGraph($page, $locale)];
 
@@ -61,11 +62,12 @@ final class Pages
             canonical: url((string) $this->urls->projectPath($project, $locale)),
             alternates: $this->urls->alternates(fn (string $code): ?string => $this->urls->projectPath($project, $code)),
             ogType: 'article',
-            image: $this->images->url($project->image) ?? $this->defaultImage(),
             imageAlt: $project->t('image_alt', $locale) ?? $title,
             breadcrumbs: $this->breadcrumbs($locale, PageSectionKey::Projects, $title),
             section: PageSectionKey::Projects->value,
         );
+
+        $this->shareImage($page, $project->image);
 
         $page->jsonLd = [$this->structuredData->detailGraph($page, $locale)];
 
@@ -85,11 +87,12 @@ final class Pages
             canonical: url((string) $this->urls->experiencePath($experience, $locale)),
             alternates: $this->urls->alternates(fn (string $code): ?string => $this->urls->experiencePath($experience, $code)),
             ogType: 'article',
-            image: $this->images->url($experience->organization?->logo) ?? $this->defaultImage(),
             imageAlt: $experience->organization->name ?? $role,
             breadcrumbs: $this->breadcrumbs($locale, $section, $role),
             section: $section->value,
         );
+
+        $this->shareImage($page, $experience->organization?->logo);
 
         $page->jsonLd = [$this->structuredData->detailGraph($page, $locale)];
 
@@ -112,7 +115,6 @@ final class Pages
             canonical: url($path).($pageNumber > 1 ? '?page='.$pageNumber : ''),
             // Pages after the first one have no versions in other languages
             alternates: $pageNumber > 1 ? [] : $this->urls->alternates(fn (string $code): ?string => $this->blog->hasArticles($code) ? $this->urls->blogPath($code) : null),
-            image: $this->defaultImage(),
             imageAlt: $name,
             breadcrumbs: [
                 ['label' => $name ?: (string) __('site.actions.back_to_cv'), 'url' => url($this->urls->homePath($locale))],
@@ -120,6 +122,8 @@ final class Pages
             ],
             section: 'blog',
         );
+
+        $this->shareImage($page, null);
 
         $page->jsonLd = [$this->structuredData->blogGraph($page, $locale, $articles->items())];
 
@@ -137,7 +141,6 @@ final class Pages
             canonical: url((string) $this->urls->articlePath($article, $locale)),
             alternates: $this->urls->alternates(fn (string $code): ?string => $this->urls->articlePath($article, $code)),
             ogType: 'article',
-            image: $this->images->url($article->cover_image) ?? $this->defaultImage(),
             imageAlt: $article->t('cover_alt', $locale) ?? $title,
             breadcrumbs: [
                 ['label' => $name ?: (string) __('site.actions.back_to_cv'), 'url' => url($this->urls->homePath($locale))],
@@ -146,6 +149,8 @@ final class Pages
             ],
             section: 'blog',
         );
+
+        $this->shareImage($page, $article->cover_image);
 
         $page->jsonLd = [$this->structuredData->articleGraph($page, $article, $locale)];
 
@@ -209,13 +214,19 @@ final class Pages
     }
 
     /**
-     * Image for sharing: the one from the SEO settings, otherwise the profile photo.
+     * Image for sharing, with its size and type for the Open Graph tags: the given one, otherwise the one from the
+     * SEO settings, otherwise the profile photo.
      */
-    private function defaultImage(): ?string
+    private function shareImage(Page $page, ?string $path): void
     {
         $configured = $this->settings->get('seo.og_image');
 
-        return $this->images->url(is_string($configured) ? $configured : null) ?? $this->images->url($this->cv->profile()->photo);
+        $path = collect([$path, is_string($configured) ? $configured : null, $this->cv->profile()->photo])
+            ->first(fn (?string $candidate): bool => $candidate !== null && $candidate !== '');
+
+        $page->image = $this->images->url($path);
+        [$page->imageWidth, $page->imageHeight] = $this->images->size($path) ?? [null, null];
+        $page->imageType = $this->images->mimeType($path);
     }
 
     private function excerpt(?string $html): ?string

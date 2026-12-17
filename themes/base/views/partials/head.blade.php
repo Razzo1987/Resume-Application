@@ -31,6 +31,13 @@
 @endforeach
 @if ($page->image)
 <meta property="og:image" content="{{ $page->image }}">
+@if ($page->imageType)
+<meta property="og:image:type" content="{{ $page->imageType }}">
+@endif
+@if ($page->imageWidth && $page->imageHeight)
+<meta property="og:image:width" content="{{ $page->imageWidth }}">
+<meta property="og:image:height" content="{{ $page->imageHeight }}">
+@endif
 @if ($page->imageAlt)
 <meta property="og:image:alt" content="{{ $page->imageAlt }}">
 @endif

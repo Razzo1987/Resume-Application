@@ -99,6 +99,23 @@ it('keeps JSON-LD safe from script injection', function () {
         ->and(collect(jsonLdNodes($html))->firstWhere('@type', 'Person')['name'])->toBe('John </script><script>alert(1)</script>');
 });
 
+it('gives the size and type of the sharing image', function () {
+    $source = sys_get_temp_dir().'/og-'.bin2hex(random_bytes(4)).'.png';
+    imagepng(imagecreatetruecolor(1200, 630), $source);
+    $image = app(ImageOptimizer::class)->store($source, 'og.png', 'uploads', 'seo');
+    @unlink($source);
+
+    app(Settings::class)->set('seo.og_image', $image);
+
+    $this->get('/it-IT')
+        ->assertOk()
+        ->assertSee('<meta property="og:image:type" content="image/webp">', escape: false)
+        ->assertSee('<meta property="og:image:width" content="1200">', escape: false)
+        ->assertSee('<meta property="og:image:height" content="630">', escape: false);
+
+    Storage::disk('uploads')->delete($image);
+});
+
 it('links the site icon in the pages and from /favicon.ico', function () {
     $this->get('/favicon.ico')->assertNotFound();
 
