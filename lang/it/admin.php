@@ -52,6 +52,7 @@ return [
         'content' => 'Testi',
         'seo' => 'SEO',
         'publishing' => 'Pubblicazione',
+        'image' => 'Immagine',
         'person' => 'Persona',
         'contacts' => 'Contatti',
         'presentation' => 'Presentazione',
@@ -198,6 +199,8 @@ return [
     ],
 
     'help' => [
+        'seo_section' => 'Titolo e descrizione per i risultati dei motori di ricerca: se li lasci vuoti si usano il titolo e il riassunto.',
+        'image_alt' => 'Descrive l\'immagine a chi non la vede (lettori di schermo, immagine non caricata).',
         'characters' => ':count / :recommended caratteri',
         'seo_description_length' => 'Ideale fino a circa 160 caratteri: nei risultati di ricerca il resto viene tagliato.',
         'theme_on_themes_page' => 'Si cambia dalla pagina Temi',

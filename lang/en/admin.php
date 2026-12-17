@@ -52,6 +52,7 @@ return [
         'content' => 'Texts',
         'seo' => 'SEO',
         'publishing' => 'Publishing',
+        'image' => 'Image',
         'person' => 'Person',
         'contacts' => 'Contact details',
         'presentation' => 'Presentation',
@@ -198,6 +199,8 @@ return [
     ],
 
     'help' => [
+        'seo_section' => 'Title and description for the search engine results: when empty, the title and the summary are used.',
+        'image_alt' => 'Describes the image to those who cannot see it (screen readers, image not loaded).',
         'characters' => ':count / :recommended characters',
         'seo_description_length' => 'Ideally up to about 160 characters: search results cut the rest.',
         'theme_on_themes_page' => 'Change it on the Themes page',

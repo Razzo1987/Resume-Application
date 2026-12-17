@@ -13,6 +13,7 @@ use App\Filament\Resources\Languages\Pages\EditLanguage;
 use App\Filament\Resources\PageSections\Pages\ManagePageSections;
 use App\Filament\Resources\Projects\Pages\EditProject;
 use App\Filament\Resources\Projects\Pages\ListProjects;
+use App\Filament\Resources\Projects\ProjectResource;
 use App\Filament\Resources\Volunteering\Pages\CreateVolunteering;
 use App\Filament\Resources\Volunteering\Pages\EditVolunteering;
 use App\Filament\Resources\Volunteering\Pages\ListVolunteering;
@@ -322,4 +323,19 @@ it('filters the records still to translate into a language', function () {
         ->assertCanNotSeeTableRecords([$done, $todo, $empty])
         ->resetTableFilters()
         ->assertCanSeeTableRecords([$done, $todo, $empty]);
+});
+
+it('lays out the content forms the same way: texts first, slug under the title, publishing and image aside', function () {
+    $project = Project::query()->create(['title' => ['it-IT' => 'Portale'], 'start_date' => '2024-01-01']);
+
+    $html = (string) $this->get(ProjectResource::getUrl('edit', ['record' => $project]))->assertOk()->getContent();
+    $at = fn (string $text): int|false => strpos($html, $text);
+
+    expect($at(__('admin.sections.content')))->toBeLessThan($at(__('admin.sections.general')))
+        ->and($at(__('admin.sections.general')))->toBeLessThan($at(__('admin.sections.seo')))
+        ->and($at(__('admin.sections.seo')))->toBeLessThan($at(__('admin.sections.publishing')))
+        ->and($at(__('admin.sections.publishing')))->toBeLessThan($at(__('admin.sections.image')))
+        // the slug comes right after the title, with the address it belongs to
+        ->and($at('/it-IT/progetti/'))->toBeGreaterThan($at('data.title.it-IT'))
+        ->and($at('/it-IT/progetti/'))->toBeLessThan($at('data.role.it-IT'));
 });

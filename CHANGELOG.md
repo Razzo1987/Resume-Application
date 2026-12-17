@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - `og:image:type`, `og:image:width` and `og:image:height` next to `og:image`, so social networks can show the large
   preview on the first share.
 
+### Changed
+- The admin forms of projects, experience, volunteering, education, publications, certifications and articles share
+  one layout: texts first (the slug right under the title, with the full address as prefix), then the general data
+  and a collapsible SEO section; visibility, "featured" and the image with its alternative text sit in a side column.
+
 ## [2.5.0] — 2026-12-15
 
 The search engines hear about changed pages on their own (IndexNow), the editors show their HTML source, and the
