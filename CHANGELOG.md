@@ -2,7 +2,10 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.6.0] — 2026-12-17
+
+Featured items finally show on the site, every content form in the admin reads the same way, and shared links get
+the large preview (also for experience, with its own sharing image).
 
 ### Added
 - **Featured** items now show on the site (until now the flag was saved but used only for the skills in JSON-LD):
@@ -18,6 +21,11 @@ All notable changes to this project are documented here. The format follows [Kee
 - The admin forms of projects, experience, volunteering, education, publications, certifications and articles share
   one layout: texts first (the slug right under the title, with the full address as prefix), then the general data
   and a collapsible SEO section; visibility, "featured" and the image with its alternative text sit in a side column.
+
+### Security
+- Symfony 8.2.2 (http-foundation, http-kernel, html-sanitizer, mime, routing, mailer, error-handler),
+  guzzlehttp/guzzle 8.8.1 and nette/php-generator 4.2.5 for the advisories of December 16-17, with Laravel 13.48.0,
+  Livewire 4.4.13 and Filament 5.12.6.
 
 ## [2.5.0] — 2026-12-15
 
