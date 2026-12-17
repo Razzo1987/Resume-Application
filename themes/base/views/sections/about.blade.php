@@ -2,6 +2,7 @@
     $profile = $cv->profile();
     $bio = $richText->render($profile->t('bio'));
     $location = $profile->t('location');
+    $keySkills = $cv->keySkills();
     $showBirthdate = $profile->birth_date && app(\App\Support\Settings\Settings::class)->bool('privacy.show_birthdate');
 @endphp
 <section id="about" class="cv-section" aria-labelledby="about-title">
@@ -9,6 +10,17 @@
 
     @if ($bio)
         <div class="rich-text lead-text">{{ $bio }}</div>
+    @endif
+
+    @if ($keySkills->isNotEmpty())
+        <div class="key-skills">
+            <h3 class="key-skills-title">{{ __('site.featured.key_skills') }}</h3>
+            <ul class="skill-list">
+                @foreach ($keySkills as $skill)
+                    <li>{{ $skill->t('name') }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
     @if ($location || $layout->email || $layout->phone || $showBirthdate)

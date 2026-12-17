@@ -248,7 +248,7 @@ final class StructuredData
                 'alternateName' => $skill->language_code,
             ])->values()->all(),
             'hasCredential' => $this->cv->certifications()->map(fn (Certification $certification): array => $this->credential($certification, $locale))->values()->all(),
-            'knowsAbout' => Skill::query()->where('is_featured', true)->ordered()->get()
+            'knowsAbout' => $this->cv->keySkills()
                 ->map(fn (Skill $skill): ?string => $skill->t('name', $locale))
                 ->filter()->values()->all(),
         ];

@@ -9,8 +9,11 @@
                 $venue = $publication->t('venue');
                 $description = $richText->render($publication->t('description'));
             @endphp
-            <li class="publication">
+            <li @class(['publication', 'publication-featured' => $publication->is_featured])>
                 <p class="meta">
+                    @if ($publication->is_featured)
+                        <span class="tag tag-accent">{{ __('site.featured.label') }}</span>
+                    @endif
                     <span class="tag">{{ __('site.publications.types.'.$publication->type->value) }}</span>
                     @if ($publication->published_on)
                         <span class="meta-item"><time datetime="{{ $dates->machine($publication->published_on, true) }}">{{ $dates->monthYear($publication->published_on) }}</time></span>

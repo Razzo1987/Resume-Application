@@ -32,7 +32,7 @@ class PublicationForm
                         Fields::publicPdf('file', 'publications'),
                     ]),
                     Grid::make(2)->schema([
-                        Toggle::make('is_featured')->label(__('admin.fields.is_featured')),
+                        Toggle::make('is_featured')->label(__('admin.fields.is_featured'))->helperText(__('admin.help.publication_featured')),
                         Fields::visible(),
                     ]),
                 ])

@@ -44,7 +44,7 @@ class ProjectForm
                     Fields::skills(),
                     Fields::image('image', 'projects'),
                     Grid::make(2)->schema([
-                        Toggle::make('is_featured')->label(__('admin.fields.is_featured')),
+                        Toggle::make('is_featured')->label(__('admin.fields.is_featured'))->helperText(__('admin.help.project_featured')),
                         Fields::visible(),
                     ]),
                 ])

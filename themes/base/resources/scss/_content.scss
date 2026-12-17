@@ -302,6 +302,17 @@ details.more {
     letter-spacing: .04em;
 }
 
+// Key skills (featured skills) in the profile
+.key-skills {
+    margin-top: 1.25rem;
+}
+
+.key-skills-title {
+    margin: 0 0 .5rem;
+    font-size: .95rem;
+    font-weight: 700;
+}
+
 .skill-list {
     display: flex;
     flex-wrap: wrap;
@@ -351,6 +362,30 @@ details.more {
         margin-top: auto;
         padding-top: .75rem;
     }
+}
+
+// Featured project: first in the list, on the whole width of the grid; image beside the text on wider screens
+.project-card-featured {
+    grid-column: 1 / -1;
+
+    @include media-breakpoint-up(md) {
+        flex-direction: row;
+
+        .project-image {
+            flex: 0 0 45%;
+            width: 45%;
+            height: auto;
+            min-height: 14rem;
+        }
+
+        .project-title {
+            font-size: 1.35rem;
+        }
+    }
+}
+
+.featured-label {
+    margin: 0 0 .5rem;
 }
 
 .project-title {
@@ -553,6 +588,16 @@ details.more {
     &:last-child {
         border-bottom: 0;
     }
+}
+
+// Featured publication: first in the list, on a tinted background
+.publication.publication-featured {
+    padding: 1rem 1.25rem;
+    margin-bottom: .85rem;
+    background: $chip-bg;
+    border-bottom: 0;
+    border-left: 3px solid $primary;
+    border-radius: $border-radius;
 }
 
 .publication-venue {

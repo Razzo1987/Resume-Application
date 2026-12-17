@@ -99,6 +99,11 @@ return [
         ],
     ],
 
+    'featured' => [
+        'label' => 'In evidenza',
+        'key_skills' => 'Competenze chiave',
+    ],
+
     'publications' => [
         'types' => [
             'article' => 'Articolo',

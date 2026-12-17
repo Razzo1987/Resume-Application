@@ -177,6 +177,11 @@
         grid-template-columns: 1fr 1fr;
     }
 
+    .publication-featured {
+        background: none;
+        border-left-color: #000;
+    }
+
     .skill-list li,
     .tag {
         color: #000;

@@ -100,6 +100,11 @@ return [
         ],
     ],
 
+    'featured' => [
+        'label' => 'Destaque',
+        'key_skills' => 'Competências-chave',
+    ],
+
     'publications' => [
         'types' => [
             'article' => 'Artigo',

@@ -99,6 +99,11 @@ return [
         ],
     ],
 
+    'featured' => [
+        'label' => 'Featured',
+        'key_skills' => 'Key skills',
+    ],
+
     'publications' => [
         'types' => [
             'article' => 'Article',

@@ -149,14 +149,14 @@ the sign-in page, `RESUME_ADMIN_LOCALE` applies.
 | **Key figures** | The numbers shown at the top of the CV, see [Key figures](#key-figures). |
 | **Experience** | Work experience: role, organisation, place, dates (no end date = current), summary, details, skills. An experience gets its own page when it has details or related projects. *Move to volunteering* moves it to the other list. |
 | **Volunteering** | Same fields, shown in their own section. |
-| **Projects** | Title, role, sector, client, related experience, dates, summary, details, image, skills, "featured" flag, SEO title and description. A project gets its own page when it has details or an image. |
+| **Projects** | Title, role, sector, client, related experience, dates, summary, details, image, skills, "featured" flag (shown first, in a full-width card), SEO title and description. A project gets its own page when it has details or an image. |
 | **Education** | Degree, field of study, institution, dates, grade (with scale and cum laude), thesis title, summary, details (e.g. the study plan, shown as an expandable block and not printed). |
 | **Certifications** | Title, type (certification, course, exam, badge...), issuer, issue and expiry dates, credential ID, verification link, badge image, PDF of the certificate. |
 | **Languages spoken** | Language with CEFR levels (A1-C2) for oral, written and comprehension, or native; optional certification and note. |
-| **Publications and talks** | Articles, papers, theses, books, talks, webinars, presentations, podcasts: venue, date, co-authors, link or PDF. |
+| **Publications and talks** | Articles, papers, theses, books, talks, webinars, presentations, podcasts: venue, date, co-authors, link or PDF, "featured" flag (shown first, highlighted). |
 | **Organisations** | Companies, clients, universities, certifiers, associations: name, type, website, logo. Used by experience, projects, education and certifications (they can also be created on the fly from those forms). |
 | **Interests** | Name, short description and an [icon](#icons). |
-| **Skills** and **Skill categories** | Skills grouped by category (for example "Expertise", "Tools", "Soft skills"), linked to experience and projects; "featured" skills stand out. |
+| **Skills** and **Skill categories** | Skills grouped by category (for example "Expertise", "Tools", "Soft skills"), linked to experience and projects; "featured" skills are listed as "Key skills" in the Profile section and as `knowsAbout` in the structured data. |
 
 Every list can be reordered by dragging the rows (where order matters) and every item has a *Visible on the site*
 switch, so things can be prepared and published later. Items with a public page have *View on site*.

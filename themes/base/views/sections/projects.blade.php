@@ -9,11 +9,14 @@
                 $summary = $richText->render($project->t('summary'));
                 $image = $images->attributes($project->image);
             @endphp
-            <article class="project-card">
+            <article @class(['project-card', 'project-card-featured' => $project->is_featured])>
                 @if ($image)
                     <img class="project-image" {{ $images->html($image) }} alt="{{ $project->t('image_alt') ?? '' }}" loading="lazy" decoding="async">
                 @endif
                 <div class="project-body">
+                    @if ($project->is_featured)
+                        <p class="featured-label"><span class="tag tag-accent">{{ __('site.featured.label') }}</span></p>
+                    @endif
                     <h3 class="project-title">
                         @if ($path)
                             <a href="{{ url($path) }}">{{ $title }}</a>

@@ -163,12 +163,15 @@ final class CvData
     }
 
     /**
+     * Projects: the featured ones first, then the others, each group in chronological order.
+     *
      * @return Collection<int, Project>
      */
     public function projects(): Collection
     {
         return $this->remember('projects', fn (): Collection => Project::query()
             ->visible()
+            ->orderByDesc('is_featured')
             ->chronological()
             ->with(['client', 'experience.organization', 'skills' => fn (BelongsToMany $query) => self::skillsWithCategory($query)])
             ->get());
@@ -206,11 +209,23 @@ final class CvData
     }
 
     /**
+     * Publications: the featured ones first, then the others, each group from the latest.
+     *
      * @return Collection<int, Publication>
      */
     public function publications(): Collection
     {
-        return $this->remember('publications', fn (): Collection => Publication::query()->visible()->latestFirst()->get());
+        return $this->remember('publications', fn (): Collection => Publication::query()->visible()->orderByDesc('is_featured')->latestFirst()->get());
+    }
+
+    /**
+     * Featured skills ("Key skills" in the profile, knowsAbout in JSON-LD).
+     *
+     * @return Collection<int, Skill>
+     */
+    public function keySkills(): Collection
+    {
+        return $this->remember('keySkills', fn (): Collection => Skill::query()->where('is_featured', true)->ordered()->get());
     }
 
     /**

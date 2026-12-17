@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Featured** items now show on the site (until now the flag was saved but used only for the skills in JSON-LD):
+  featured projects come first, in a full-width card with a "Featured" label; featured publications come first,
+  highlighted; featured skills are listed as **Key skills** in the Profile section. Without featured items the
+  sections look as before. The admin switches explain what they do.
+- `og:image:type`, `og:image:width` and `og:image:height` next to `og:image`, so social networks can show the large
+  preview on the first share.
+
 ## [2.5.0] — 2026-12-15
 
 The search engines hear about changed pages on their own (IndexNow), the editors show their HTML source, and the
