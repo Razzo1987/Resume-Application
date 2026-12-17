@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows [Kee
   featured projects come first, in a full-width card with a "Featured" label; featured publications come first,
   highlighted; featured skills are listed as **Key skills** in the Profile section. Without featured items the
   sections look as before. The admin switches explain what they do.
+- **Sharing image** for experience and volunteering: used only as the preview when the detail page is shared
+  (`og:image`, with its alternative text); without it the organisation logo is used, as before.
 - `og:image:type`, `og:image:width` and `og:image:height` next to `og:image`, so social networks can show the large
   preview on the first share.
 

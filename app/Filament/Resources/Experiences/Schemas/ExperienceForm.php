@@ -48,6 +48,7 @@ class ExperienceForm
             ContentForm::seo(),
         ], side: [
             ContentForm::publishing([Fields::visible()]),
+            ContentForm::image(Fields::image('image', 'experiences'), 'image_alt', __('admin.help.experience_image')),
         ]);
     }
 }

@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\Experience;
 use App\Models\Language;
 use App\Models\Profile;
+use App\Site\Media\Images;
 use App\Support\Media\ImageOptimizer;
 use App\Support\Settings\Settings;
 use Illuminate\Support\Facades\Storage;
@@ -112,6 +114,31 @@ it('gives the size and type of the sharing image', function () {
         ->assertSee('<meta property="og:image:type" content="image/webp">', escape: false)
         ->assertSee('<meta property="og:image:width" content="1200">', escape: false)
         ->assertSee('<meta property="og:image:height" content="630">', escape: false);
+
+    Storage::disk('uploads')->delete($image);
+});
+
+it('shares an experience with its own image, when it has one', function () {
+    $experience = Experience::query()->where('slug->en-GB', 'tech-lead-brightline-software')->firstOrFail();
+
+    // Without it, the usual fallback (organization logo, sharing image of the settings, profile photo)
+    $this->get('/en-GB/experience/tech-lead-brightline-software')
+        ->assertOk()
+        ->assertDontSee('/uploads/experiences/', escape: false);
+
+    $source = sys_get_temp_dir().'/og-'.bin2hex(random_bytes(4)).'.png';
+    imagepng(imagecreatetruecolor(1200, 630), $source);
+    $image = app(ImageOptimizer::class)->store($source, 'team.png', 'uploads', 'experiences');
+    @unlink($source);
+    $experience->update(['image' => $image, 'image_alt' => ['en-GB' => 'The team at work']]);
+
+    $this->get('/en-GB/experience/tech-lead-brightline-software')
+        ->assertOk()
+        ->assertSee('<meta property="og:image" content="'.e(app(Images::class)->url($image)).'">', escape: false)
+        ->assertSee('<meta property="og:image:width" content="1200">', escape: false)
+        ->assertSee('<meta property="og:image:alt" content="The team at work">', escape: false)
+        // Only for sharing: the page itself does not show it
+        ->assertDontSee('class="detail-image"', escape: false);
 
     Storage::disk('uploads')->delete($image);
 });

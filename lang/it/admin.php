@@ -228,6 +228,7 @@ return [
         'is_current' => 'La versione che si scarica dal sito per questa lingua.',
         'social_label' => 'Facoltativa: testo per l\'accessibilità (es. "Il mio profilo LinkedIn").',
         'category_key' => 'Identificativo tecnico, es. tools.',
+        'experience_image' => 'Usata solo come anteprima quando la pagina di dettaglio viene condivisa (social, chat), non compare sul sito. Ideale 1200×630. Se manca si usa il logo dell\'organizzazione.',
         'project_featured' => 'Mostrato per primo nella sezione Progetti, in una card a larghezza intera.',
         'publication_featured' => 'Mostrata per prima nella sezione Pubblicazioni, messa in risalto.',
         'skill_featured' => 'Mostrata tra le "Competenze chiave" nella sezione Profilo e indicata ai motori di ricerca.',

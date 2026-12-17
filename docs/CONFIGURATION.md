@@ -147,7 +147,7 @@ the sign-in page, `RESUME_ADMIN_LOCALE` applies.
 |---|---|
 | **Profile** | Full name, photo (with alternative text), headlines (one per line: they rotate under the name), short bio, location, email, phone, birth date, career start (used by the "years of experience" figure). |
 | **Key figures** | The numbers shown at the top of the CV, see [Key figures](#key-figures). |
-| **Experience** | Work experience: role, organisation, place, dates (no end date = current), summary, details, skills. An experience gets its own page when it has details or related projects. *Move to volunteering* moves it to the other list. |
+| **Experience** | Work experience: role, organisation, place, dates (no end date = current), summary, details, skills, sharing image (only the preview when the page is shared, 1200 x 630 works best; without it the organisation logo). An experience gets its own page when it has details or related projects. *Move to volunteering* moves it to the other list. |
 | **Volunteering** | Same fields, shown in their own section. |
 | **Projects** | Title, role, sector, client, related experience, dates, summary, details, image, skills, "featured" flag (shown first, in a full-width card), SEO title and description. A project gets its own page when it has details or an image. |
 | **Education** | Degree, field of study, institution, dates, grade (with scale and cum laude), thesis title, summary, details (e.g. the study plan, shown as an expandable block and not printed). |

@@ -228,6 +228,7 @@ return [
         'is_current' => 'The version downloaded from the website for this language.',
         'social_label' => 'Optional: accessible text (e.g. "My LinkedIn profile").',
         'category_key' => 'Technical identifier, e.g. tools.',
+        'experience_image' => 'Used only as the preview when the detail page is shared (social networks, chats); it does not appear on the site. Ideally 1200×630. Without it the organization logo is used.',
         'project_featured' => 'Shown first in the Projects section, in a full-width card.',
         'publication_featured' => 'Shown first in the Publications section, highlighted.',
         'skill_featured' => 'Shown among the "Key skills" in the Profile section and pointed out to search engines.',

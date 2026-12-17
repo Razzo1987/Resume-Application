@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $organization_id
  * @property Carbon $start_date
  * @property Carbon|null $end_date
+ * @property string|null $image
  * @property bool $is_visible
  * @property-read Organization|null $organization
  */
@@ -33,11 +34,11 @@ class Experience extends Model implements Translatable
     use GeneratesSlugs, HasTranslations, HasVisibility, IsChronological;
 
     /** @var list<string> */
-    protected array $translatable = ['role', 'location', 'summary', 'details', 'slug', 'seo_title', 'seo_description'];
+    protected array $translatable = ['role', 'location', 'summary', 'details', 'image_alt', 'slug', 'seo_title', 'seo_description'];
 
     protected $fillable = [
         'kind', 'organization_id', 'role', 'location', 'start_date', 'end_date',
-        'summary', 'details', 'slug', 'seo_title', 'seo_description', 'is_visible',
+        'summary', 'details', 'image', 'image_alt', 'slug', 'seo_title', 'seo_description', 'is_visible',
     ];
 
     protected $attributes = [

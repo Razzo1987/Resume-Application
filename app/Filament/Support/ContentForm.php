@@ -113,7 +113,7 @@ class ContentForm
     /**
      * Image with its alternative text: one field per language, listed (tabs do not fit the narrow side column).
      */
-    public static function image(FileUpload $upload, ?string $altField = null): Section
+    public static function image(FileUpload $upload, ?string $altField = null, ?string $description = null): Section
     {
         $components = [$upload];
 
@@ -129,7 +129,7 @@ class ContentForm
             $components[] = Text::make(__('admin.help.image_alt'))->color('gray')->size('sm');
         }
 
-        return Section::make(__('admin.sections.image'))->schema($components);
+        return Section::make(__('admin.sections.image'))->description($description)->schema($components);
     }
 
     /**

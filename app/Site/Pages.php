@@ -87,12 +87,15 @@ final class Pages
             canonical: url((string) $this->urls->experiencePath($experience, $locale)),
             alternates: $this->urls->alternates(fn (string $code): ?string => $this->urls->experiencePath($experience, $code)),
             ogType: 'article',
-            imageAlt: $experience->organization->name ?? $role,
+            imageAlt: filled($experience->image)
+                ? ($experience->t('image_alt', $locale) ?? $heading)
+                : ($experience->organization->name ?? $role),
             breadcrumbs: $this->breadcrumbs($locale, $section, $role),
             section: $section->value,
         );
 
-        $this->shareImage($page, $experience->organization?->logo);
+        // The image of the experience is only for sharing; without it the organization logo
+        $this->shareImage($page, filled($experience->image) ? $experience->image : $experience->organization?->logo);
 
         $page->jsonLd = [$this->structuredData->detailGraph($page, $locale)];
 
