@@ -521,6 +521,7 @@ it('removes the hashes after 24 hours and keeps only the salts of today and yest
 it('counts visitors, visits, pages per visit, duration, bounces, entry and exit pages', function () {
     $project = Project::query()->firstOrFail();
     $projectPath = '/en-GB/projects/'.$project->t('slug', 'en-GB');
+    $this->freezeTime(); // durations are exact: no real second may pass between the page views
 
     pageView('/it-IT');                                                    // visit 1: three pages in 4 minutes
     $this->travel(2)->minutes();
