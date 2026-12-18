@@ -12,6 +12,11 @@ name: Release
 #   publish - provenance attestation, then the release: created as a draft with all its files and published only at
 #             the end (with immutable releases a published release can no longer change).
 # A failed run leaves at most a draft: delete the tag on GitHub and push it again.
+#
+# The checks of "verify" live in this file, and GitHub runs the copy of the tagged commit: a tag on a commit with a
+# different release.yml would skip them. What guards the signing key is therefore in the repository settings, outside
+# any commit: the ruleset "release tags" (creation, update and deletion of refs/tags/v* only by the maintainer, who
+# is the only bypass actor) and the "release" environment (deployments only from tags v*).
 
 on:
   push:
