@@ -4,6 +4,7 @@ use App\Http\Middleware\NormalizeSitePath;
 use App\Models\Language;
 use App\Models\Project;
 use App\Models\Redirect;
+use App\Site\Redirects;
 use Illuminate\Http\Request;
 
 beforeEach(fn () => seedDemo());
@@ -126,6 +127,28 @@ it('applies the redirects managed in the admin, also to sub-paths', function () 
     $this->get('/spento')->assertNotFound();
 
     expect(Redirect::query()->where('from_path', '/vecchio-cv')->value('hits'))->toBe(2);
+});
+
+it('keeps a prefix redirect to "/" on this site, whatever the encoded slashes', function () {
+    Redirect::query()->create(['from_path' => '/vecchio', 'to_path' => '/']);
+
+    expect(app(Redirects::class)->match('/vecchio%2F%2Fevil.example'))->toBe(['/evil.example', 301])
+        ->and(app(Redirects::class)->match('/vecchio%2F%5Cevil.example'))->toBe(['/%5Cevil.example', 301])
+        ->and(app(Redirects::class)->match('/vecchio'))->toBe(['/', 301])
+        ->and(app(Redirects::class)->match('/vecchio/a//b'))->toBe(['/a/b', 301]);
+});
+
+it('does not show a hidden experience on the page of its project', function () {
+    $project = Project::query()->where('slug->it-IT', 'portale-prenotazioni')->firstOrFail();
+    $experience = $project->experience()->firstOrFail();
+
+    $this->get('/it-IT/progetti/portale-prenotazioni')->assertSee($experience->t('role', 'it-IT'));
+
+    $experience->update(['is_visible' => false]);
+
+    $this->get('/it-IT/progetti/portale-prenotazioni')->assertOk()
+        ->assertDontSee($experience->t('role', 'it-IT'))
+        ->assertDontSee((string) $experience->organization?->name);
 });
 
 it('lists every public page with its language versions in the sitemap', function () {
