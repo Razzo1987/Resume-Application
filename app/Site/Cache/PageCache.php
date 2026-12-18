@@ -21,6 +21,9 @@ final class PageCache
 
     public const int TTL = 6 * 3600;
 
+    /** Changes at every flush: a page rendered before a content change is not stored after it */
+    private const string GENERATION_KEY = 'generation';
+
     private ?string $assetsVersion = null;
 
     /**
@@ -42,11 +45,15 @@ final class PageCache
         return is_array($entry) ? $entry : null;
     }
 
-    public function put(string $key, string $content, string $type): string
+    /**
+     * @param  string|null  $generation  the generation read before rendering the page: if the content changed in the
+     *                                   meantime, the page (made from the old data) is not stored
+     */
+    public function put(string $key, string $content, string $type, ?string $generation = null): string
     {
         $etag = '"'.hash('xxh128', $content).'"';
 
-        if ($this->enabled()) {
+        if ($this->enabled() && ($generation === null || $generation === $this->generation())) {
             try {
                 $this->store()->put($key, ['content' => $content, 'type' => $type, 'etag' => $etag, 'time' => time()], $this->ttl());
             } catch (Throwable) {
@@ -101,10 +108,25 @@ final class PageCache
         return max(1, min(self::TTL, (int) ceil(now()->diffInSeconds($next, false))));
     }
 
+    /**
+     * Current generation of the cache ('' before the first flush).
+     */
+    public function generation(): string
+    {
+        try {
+            $value = $this->store()->get(self::GENERATION_KEY);
+        } catch (Throwable) {
+            return '';
+        }
+
+        return is_string($value) ? $value : '';
+    }
+
     public function flush(): void
     {
         try {
             $this->store()->clear();
+            $this->store()->forever(self::GENERATION_KEY, bin2hex(random_bytes(8)));
         } catch (Throwable) {
             // nothing to clear
         }
