@@ -272,9 +272,20 @@ if (! function_exists('resume_updater_handle')) {
      */
     function resume_updater_text(?array $state, string $key, string $default): string
     {
+        return htmlspecialchars(resume_updater_raw_text($state, $key, $default), ENT_QUOTES, 'UTF-8');
+    }
+
+    /**
+     * Text not escaped, for the script (json_encode with the JSON_HEX_* flags makes it safe there; escaping it for
+     * HTML too would show the entities, e.g. &#039; for the apostrophe, since the script writes it as textContent).
+     *
+     * @param  array<string, mixed>|null  $state
+     */
+    function resume_updater_raw_text(?array $state, string $key, string $default): string
+    {
         $text = $state['strings'][$key] ?? null;
 
-        return htmlspecialchars(is_string($text) ? $text : $default, ENT_QUOTES, 'UTF-8');
+        return is_string($text) ? $text : $default;
     }
 
     /**
@@ -306,6 +317,22 @@ if (! function_exists('resume_updater_handle')) {
     }
 
     /**
+     * Data for the script of the progress page: a JavaScript object literal, safe inside <script>.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    function resume_updater_script_config(array $state): string
+    {
+        return (string) json_encode([
+            'token' => (string) $state['token'],
+            'next' => (int) $state['next'],
+            'total' => (int) ($state['total'] ?? 0),
+            'retry' => resume_updater_raw_text($state, 'retry', 'Retry'),
+            'done' => resume_updater_raw_text($state, 'done', 'Files updated, completing the update...'),
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
      * Page with the progress, for whoever started the update.
      *
      * @param  array<string, mixed>  $state
@@ -322,13 +349,7 @@ if (! function_exists('resume_updater_handle')) {
         header("Content-Security-Policy: default-src 'none'; script-src 'nonce-{$nonce}'; style-src 'nonce-{$nonce}'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
 
         $t = fn (string $key, string $default): string => resume_updater_text($state, $key, $default);
-        $config = json_encode([
-            'token' => (string) $state['token'],
-            'next' => (int) $state['next'],
-            'total' => (int) ($state['total'] ?? 0),
-            'retry' => $t('retry', 'Retry'),
-            'done' => $t('done', 'Files updated, completing the update...'),
-        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
+        $config = resume_updater_script_config($state);
         $lang = $t('lang', 'en');
         $title = $t('title', 'Updating');
         $version = htmlspecialchars((string) ($state['from'] ?? '').' → '.(string) ($state['to'] ?? ''), ENT_QUOTES, 'UTF-8');

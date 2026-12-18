@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- The progress page of the update showed the apostrophes of its texts as `&#039;` (e.g. "completo l&#039;aggiornamento")
+  in the messages written by its script.
+
 ## [2.6.1] — 2026-12-18
 
 Security release, from an audit of 2.6.0: the installer, theme updates and hand-uploaded packages check what they
