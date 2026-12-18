@@ -1015,6 +1015,7 @@ return [
         'cannot_create' => 'Cannot create :path',
         'zip_missing' => 'The PHP zip extension is not available.',
         'image_resize_failed' => 'The image could not be resized.',
+        'password_reset_sent' => 'If a user with this email address exists, we have sent them the link to reset the password.',
     ],
 
     'translations' => [

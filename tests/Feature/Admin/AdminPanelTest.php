@@ -1,7 +1,13 @@
 <?php
 
+use App\Filament\Pages\Auth\RequestPasswordReset;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
+use Filament\Auth\Notifications\ResetPassword;
+use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
+use Livewire\Livewire;
 
 it('redirects guests to the admin login', function () {
     $this->get('/admin')->assertRedirect('/admin/login');
@@ -104,3 +110,35 @@ it('hides the error details in production', function () {
 
     $this->get('/__boom')->assertStatus(500)->assertDontSee('secret detail')->assertDontSee('/home/user/core');
 });
+
+it('gives the same answer to a password reset request, whether the email is an administrator or not', function (bool $exists) {
+    Filament::setCurrentPanel('admin');
+    Notification::fake();
+    $admin = User::factory()->create(['email' => 'admin@example.com']);
+
+    Livewire::test(RequestPasswordReset::class)
+        ->fillForm(['email' => $exists ? 'admin@example.com' : 'nobody@example.com'])
+        ->call('request')
+        ->assertNotified(__('admin.messages.password_reset_sent'))
+        ->assertSchemaStateSet(['email' => null]);
+
+    $exists ? Notification::assertSentTo($admin, ResetPassword::class) : Notification::assertNothingSent();
+})->with(['existing email' => true, 'unknown email' => false]);
+
+it('builds every address on APP_URL outside local development, whatever the Host header', function (string $environment, string $expected) {
+    $env = sys_get_temp_dir().'/resume-root-'.uniqid().'.env';
+    file_put_contents($env, "APP_KEY=x\n");
+    config(['resume.installer.env_path' => $env, 'app.url' => 'https://cv.example.com']);
+    app()->detectEnvironment(fn (): string => $environment);
+    app('request')->headers->set('Host', 'evil.example');
+
+    (new AppServiceProvider(app()))->boot();
+
+    expect(url('/admin/password-reset'))->toBe($expected);
+
+    @unlink($env);
+})->with([
+    'staging' => ['staging', 'https://cv.example.com/admin/password-reset'],
+    'production' => ['production', 'https://cv.example.com/admin/password-reset'],
+    'local development' => ['local', 'http://evil.example/admin/password-reset'],
+]);

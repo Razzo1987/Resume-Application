@@ -90,8 +90,10 @@ class AppServiceProvider extends ServiceProvider
         // In development: explicit errors for lazy loading and missing attributes
         Model::shouldBeStrict(! $this->app->isProduction());
 
-        // In production all generated addresses (canonical, sitemap, links) use the APP_URL domain
-        if ($this->app->isProduction() && filled(config('app.url')) && $this->app->make(InstallState::class)->isInstalled()) {
+        // All generated addresses (canonical, sitemap, links in the emails) use the APP_URL domain, never the Host
+        // header of the request: otherwise a password reset requested with a forged Host would email a link to another
+        // site. Only local development and the tests use the address of the request (e.g. 127.0.0.1:8000).
+        if (! $this->app->environment(['local', 'testing']) && filled(config('app.url')) && $this->app->make(InstallState::class)->isInstalled()) {
             URL::forceRootUrl((string) config('app.url'));
 
             if (str_starts_with((string) config('app.url'), 'https://')) {
