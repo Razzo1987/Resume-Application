@@ -527,6 +527,28 @@ it('assembles a package uploaded in chunks, only for administrators', function (
     expect(file_get_contents((string) app(UpdateStorage::class)->package('resume-app-'.UPDATES_FIX.'.zip')))->toBe('one|two|three');
 });
 
+it('does not keep the signed mark of a downloaded package replaced by one uploaded by hand', function () {
+    $storage = app(UpdateStorage::class);
+    $name = 'resume-app-'.UPDATES_FIX.'.zip';
+    File::ensureDirectoryExists($storage->packagesDirectory());
+
+    // A package downloaded from GitHub with a valid signature...
+    file_put_contents($storage->packagesDirectory().'/'.$name, 'signed package');
+    file_put_contents($storage->packagesDirectory().'/'.$name.'.signed', UPDATES_FIX);
+
+    expect($storage->isSigned((string) $storage->package($name)))->toBeTrue();
+
+    // ...replaced by an upload with the same name: it is no longer considered signed
+    Filament::setCurrentPanel('admin');
+    $this->actingAs(User::factory()->create());
+    $this->call('POST', route('filament.admin.update-upload').'?'.http_build_query(['id' => str_repeat('b', 32), 'count' => 1, 'index' => 0, 'name' => $name]),
+        [], [], [], ['CONTENT_TYPE' => 'application/octet-stream', 'HTTP_ACCEPT' => 'application/json'], 'uploaded package')
+        ->assertOk()->assertJson(['done' => true, 'file' => $name]);
+
+    expect(file_get_contents((string) $storage->package($name)))->toBe('uploaded package')
+        ->and($storage->isSigned((string) $storage->package($name)))->toBeFalse();
+});
+
 // --- From the admin -------------------------------------------------------------------------------------
 
 it('shows a new version on the dashboard and on the system page', function () {
