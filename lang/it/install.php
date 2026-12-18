@@ -45,6 +45,7 @@ return [
     'errors' => [
         'title' => 'Installazione non completata',
         'core_exposed' => 'La cartella "core" è raggiungibile dal browser: il server non applica i file .htaccess. Non è sicuro continuare: chiedi all\'hosting di attivare AllowOverride (Apache) o di bloccare la cartella core.',
+        'core_unknown' => 'Non è stato possibile verificare che la cartella "core" sia protetta (:url non ha risposto 403 o 404). Con il database su un altro server la verifica è obbligatoria: apri l\'installazione dall\'indirizzo definitivo del sito, raggiungibile anche dal server stesso, oppure usa un database su localhost.',
         'database_connection' => 'Connessione al database non riuscita: :message',
         'database_setup' => 'Errore durante la preparazione del database: :message',
         'install_key' => 'Il database non è su questo server: scrivi la chiave di installazione che trovi nel file :path.',

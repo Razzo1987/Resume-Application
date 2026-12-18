@@ -6,6 +6,7 @@ use App\Support\Install\EnvWriter;
 use App\Support\Install\Installer;
 use App\Support\Install\InstallException;
 use App\Support\Install\InstallKey;
+use App\Support\System\CoreProbe;
 use App\Support\System\Htaccess;
 use Dotenv\Dotenv;
 use Illuminate\Support\Facades\Hash;
@@ -69,7 +70,10 @@ it('runs the installer and shows the admin address', function () {
             && $data['languages'] === ['en-GB']
             && $data['admin_path'] === 'gestione'
             && $data['force_https'] === true
-            && $data['demo'] === false);
+            && $data['demo'] === false
+            // core/ is checked on the address of the request, not on the one typed in the form
+            && $data['probe_url'] === 'http://localhost'
+            && $data['strict_probe'] === false);
 
     $this->post('/install', installData(['force_https' => '1']))
         ->assertOk()
@@ -96,6 +100,8 @@ it('installs on the existing database keeping its content', function () {
         'force_https' => false,
         'strip_www' => false,
         'demo' => false,
+        'probe_url' => 'http://localhost',
+        'strict_probe' => false,
     ]);
 
     $env = Dotenv::parse((string) file_get_contents($this->envPath));
@@ -187,3 +193,35 @@ it('does not ask for the key with the database on this server', function (string
         ->and(InstallKey::isLocal('db.example.com'))->toBeFalse()
         ->and(InstallKey::isLocal('10.0.0.5'))->toBeFalse();
 })->with(['localhost', 'LOCALHOST', '127.0.0.1', '::1']);
+
+it('checks core/ on the address of the request and, with the key, accepts only a protected core', function () {
+    app()->setLocale('en'); // as the installer does
+    $probe = $this->mock(CoreProbe::class);
+    $probe->shouldReceive('check')->with('http://localhost')->andReturn(CoreProbe::UNKNOWN);
+    $data = [...installData(), 'admin_locale' => 'it', 'force_https' => false, 'strip_www' => false, 'demo' => false,
+        'url' => 'http://unreachable.invalid', 'probe_url' => 'http://localhost/'];
+
+    // With the installation key (database elsewhere) an unknown result stops the installation
+    expect(fn () => app(Installer::class)->install([...$data, 'strict_probe' => true]))
+        ->toThrow(InstallException::class, 'http://localhost/core/VERSION');
+
+    expect(is_file($this->envPath))->toBeFalse();
+});
+
+it('stops on an exposed core even without the key', function () {
+    $probe = $this->mock(CoreProbe::class);
+    $probe->shouldReceive('check')->once()->with('http://localhost')->andReturn(CoreProbe::EXPOSED);
+
+    expect(fn () => app(Installer::class)->install([...installData(), 'admin_locale' => 'it', 'force_https' => false,
+        'strip_www' => false, 'demo' => false, 'probe_url' => 'http://localhost', 'strict_probe' => false]))
+        ->toThrow(InstallException::class, __('install.errors.core_exposed'));
+
+    expect(is_file($this->envPath))->toBeFalse();
+});
+
+it('passes the strict check to the installer when the key is asked', function () {
+    $this->mock(Installer::class)->shouldReceive('install')->once()
+        ->withArgs(fn (array $data): bool => $data['strict_probe'] === true && $data['probe_url'] === 'http://localhost');
+
+    $this->post('/install', installData(['db_host' => 'db.example.com', 'install_key' => app(InstallKey::class)->value()]))->assertOk();
+});

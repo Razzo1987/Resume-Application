@@ -8,12 +8,16 @@ use App\Support\System\CoreProbe;
 use Illuminate\Support\Str;
 
 /**
- * Installation key: until the .env exists anybody can open the installer. With the database on the same server
- * ("localhost") only who knows its credentials can complete it; with a database elsewhere somebody could use one of
- * their own and become the administrator, so the installer also asks for this key. It is written in a file of the
- * application folder, which only the owner of the hosting account can open, and deleted at the end of the
+ * Installation key: until the .env exists anybody can open the installer. With a database elsewhere somebody could
+ * use one of their own and become the administrator, so the installer also asks for this key. It is written in a file
+ * of the application folder, which only the owner of the hosting account can open, and deleted at the end of the
  * installation. If that folder could be reached from the browser the key would not help, but then the installation
- * stops anyway (CoreProbe).
+ * stops anyway (CoreProbe, run on the address of the request).
+ *
+ * Accepted risk, by design: with the database on the same server ("localhost") no key is asked. On shared hosting
+ * another customer of the same MySQL server could complete an installation left open with their own database. The
+ * window is the time between the upload and the end of the installation, which the documentation asks to keep short
+ * (docs/INSTALL.md, SECURITY.md): asking every owner for a file of the hosting account was judged worse than that.
  */
 class InstallKey
 {
