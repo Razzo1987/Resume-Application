@@ -66,3 +66,18 @@ it('caches in production only the pages of the APP_URL domain', function () {
         app()->detectEnvironment(fn (): string => 'testing');
     }
 });
+
+it('does not store a page rendered before a content change', function () {
+    $cache = app(PageCache::class);
+    $key = $cache->key('http://localhost/it-IT');
+    $before = $cache->generation();
+
+    // The content changes while the page is being rendered
+    Profile::current()->update(['full_name' => 'Jane Doe']);
+
+    $cache->put($key, 'old page', 'text/html', $before);
+    expect($cache->get($key))->toBeNull();
+
+    $cache->put($key, 'new page', 'text/html', $cache->generation());
+    expect($cache->get($key)['content'] ?? null)->toBe('new page');
+});

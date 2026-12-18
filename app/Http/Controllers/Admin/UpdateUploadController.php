@@ -74,6 +74,8 @@ class UpdateUploadController extends Controller
             }
         }
 
+        // A package uploaded by hand is never signed, even with the name of one downloaded from GitHub
+        File::delete($target.'/'.$name.'.signed');
         rename($part, $target.'/'.$name);
         File::delete($meta);
 

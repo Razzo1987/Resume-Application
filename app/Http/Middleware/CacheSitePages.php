@@ -32,6 +32,7 @@ class CacheSitePages
             return $this->finish($request, new Response($cached['content'], 200, ['Content-Type' => $cached['type']]), $cached['etag'], 'HIT');
         }
 
+        $generation = $this->cache->generation();
         $response = $next($request);
 
         if ($response->getStatusCode() !== 200
@@ -41,7 +42,7 @@ class CacheSitePages
             return $response;
         }
 
-        $etag = $this->cache->put($key, (string) $response->getContent(), (string) $response->headers->get('Content-Type'));
+        $etag = $this->cache->put($key, (string) $response->getContent(), (string) $response->headers->get('Content-Type'), $generation);
 
         return $this->finish($request, $response, $etag, 'MISS');
     }

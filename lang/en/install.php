@@ -45,6 +45,7 @@ return [
     'errors' => [
         'title' => 'Installation not completed',
         'core_exposed' => 'The "core" folder can be reached from the browser: the server does not apply .htaccess files. It is not safe to continue: ask your hosting provider to enable AllowOverride (Apache) or to block the core folder.',
+        'core_unknown' => 'It was not possible to check that the "core" folder is protected (:url did not answer 403 or 404). With the database on another server this check is required: open the installer from the final address of the site, which the server itself must be able to reach, or use a database on localhost.',
         'database_connection' => 'Could not connect to the database: :message',
         'database_setup' => 'Error while preparing the database: :message',
         'install_key' => 'The database is not on this server: enter the installation key you find in the file :path.',

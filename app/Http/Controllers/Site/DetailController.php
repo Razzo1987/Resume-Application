@@ -30,7 +30,7 @@ class DetailController extends Controller
         $slug = strtolower($slug);
 
         $record = match ($key) {
-            'projects' => $this->find(Project::query()->visible()->with(['client', 'experience.organization', 'skills.category']), $slug, $locale, $locales),
+            'projects' => $this->find(Project::query()->visible()->with(['client', 'experience' => fn ($query) => $query->visible()->with('organization'), 'skills.category']), $slug, $locale, $locales),
             'experience' => $this->find(Experience::query()->visible()->with(['organization', 'skills.category', 'projects' => fn ($query) => $query->visible()->chronological()->with('client')]), $slug, $locale, $locales),
             'blog' => $this->find(Article::query()->published(), $slug, $locale, $locales),
             default => null,

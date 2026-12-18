@@ -317,7 +317,8 @@ return [
             'errors' => [
                 'none' => 'No update available for this theme.',
                 'no_package' => 'Release :version does not contain the theme package.',
-                'wrong_package' => 'The downloaded package does not contain the :theme theme.',
+                'wrong_package' => 'The downloaded package must contain only the :theme theme.',
+                'wrong_version' => 'The downloaded package contains version :version of the :theme theme instead of :release, or a version that is not newer than the installed one.',
             ],
             'mail' => [
                 'subject' => ':theme theme: version :version available',
@@ -1014,6 +1015,7 @@ return [
         'cannot_create' => 'Cannot create :path',
         'zip_missing' => 'The PHP zip extension is not available.',
         'image_resize_failed' => 'The image could not be resized.',
+        'password_reset_sent' => 'If a user with this email address exists, we have sent them the link to reset the password.',
     ],
 
     'translations' => [

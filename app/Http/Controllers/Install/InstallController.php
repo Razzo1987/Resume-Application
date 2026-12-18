@@ -67,8 +67,11 @@ class InstallController extends Controller
         ], [], trans('install.fields'));
 
         // Database on another server: the installation key proves that this is the owner of the hosting account
-        $validator->after(function ($validator) use ($request): void {
-            if (! InstallKey::isLocal((string) $request->input('db_host')) && ! $this->key->matches((string) $request->input('install_key'))) {
+        // (with "localhost" no key: accepted risk, see InstallKey)
+        $keyRequired = ! InstallKey::isLocal((string) $request->input('db_host'));
+
+        $validator->after(function ($validator) use ($request, $keyRequired): void {
+            if ($keyRequired && ! $this->key->matches((string) $request->input('install_key'))) {
                 $validator->errors()->add('install_key', __('install.errors.install_key', ['path' => $this->key->displayPath()]));
             }
         });
@@ -98,6 +101,8 @@ class InstallController extends Controller
                 'force_https' => $request->boolean('force_https'),
                 'strip_www' => $request->boolean('strip_www'),
                 'demo' => $request->boolean('demo'),
+                'probe_url' => $request->getSchemeAndHttpHost().$request->getBaseUrl(),
+                'strict_probe' => $keyRequired,
             ]);
         } catch (InstallException $exception) {
             return response($this->form($request, new MessageBag(['install' => $exception->getMessage()])), 422);

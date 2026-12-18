@@ -241,6 +241,8 @@ it('does not offer to delete the default language', function () {
 });
 
 it('refreshes the public pages after reordering the CV sections', function () {
+    // The first visit creates the empty profile, a content change: that page is not stored (PageCache::generation)
+    $this->get('/it-IT');
     $this->get('/it-IT');
     expect(app(PageCache::class)->get(app(PageCache::class)->key('http://localhost/it-IT')))->not->toBeNull();
 

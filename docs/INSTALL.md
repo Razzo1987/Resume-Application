@@ -136,7 +136,10 @@ The installer speaks Italian or English, following the browser language; the adm
   is not applying `.htaccess` files and the installation stops (application files and `.env` would be exposed).
 - With a database on another server, the **installation key** proves that whoever fills in the form can open the
   files of the hosting account: without it somebody could finish the installation with a database of their own and
-  become the administrator of the site. With `localhost` the database credentials already prove it.
+  become the administrator of the site. With `localhost` no key is asked, by choice: on shared hosting another
+  customer of the same MySQL server could, in theory, finish an installation left open with a database of their own.
+  This is why the installation should be done right after the upload; if somebody else completes it, you can no
+  longer reach the admin: delete all the site files, upload the package again and repeat the installation.
 - An existing Resume App database is **kept**: content stays as it is, and the administrator with the given email
   gets the new password (two-factor authentication must be turned on again). This is the way to recover a
   lost `.env` or a lost password.

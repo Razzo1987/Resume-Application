@@ -8,6 +8,12 @@ const lock = JSON.parse(readFileSync(file, 'utf8'));
 const registry = 'https://registry.npmjs.org/';
 const problems = [];
 
+// lockfileVersion 1 keeps its sources in "dependencies", which this check does not read: refuse it
+if ((lock.lockfileVersion ?? 0) < 2 || Object.keys(lock.packages ?? {}).length < 2) {
+    console.log(`::error::${file}: lockfileVersion 2 or 3 with a "packages" section is required`);
+    process.exit(1);
+}
+
 for (const [path, entry] of Object.entries(lock.packages ?? {})) {
     // "" is the project itself; links point to folders of this repository
     if (path === '' || entry.link) {

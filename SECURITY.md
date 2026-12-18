@@ -30,7 +30,11 @@ What the application protects, and what it trusts by design:
   maintainer's GPG key). Packages uploaded by hand are installed only by an administrator, with a note that their
   signature was not checked; automatic updates install only signed packages. Anything that makes a site install a package that was not published by this repository is in
   scope.
-- **Installer**: available only until the `.env` file exists.
+- **Installer**: available only until the `.env` file exists. With a database on another server it asks for the
+  installation key (a file only the owner of the hosting account can read); with the database on `localhost` it does
+  not. Accepted risk: on shared hosting, another customer of the same MySQL server could complete an installation
+  that is left open after the upload. Reports about this case are out of scope; ways around the key with a remote
+  database, or around the check that `core/` is protected, are in scope.
 - **Release layout**: the application code lives in `core/` inside the web root and is protected by `.htaccess`
   (Apache, LiteSpeed). On servers that ignore `.htaccess` the dashboard warns that `core/` is exposed; that setup is
   not supported.

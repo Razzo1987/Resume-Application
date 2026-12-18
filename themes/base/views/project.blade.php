@@ -8,6 +8,7 @@
         $summary = $richText->render($project->t('summary'));
         $details = $richText->render($project->t('details'));
         $experience = $project->experience;
+        // A hidden experience is not loaded (DetailController): neither its role nor its organization appear
         $experiencePath = $experience && $experience->is_visible && $experience->hasDetailPage() ? $urls->experiencePath($experience, $layout->locale) : null;
     @endphp
 

@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\EditProfile;
+use App\Filament\Pages\Auth\RequestPasswordReset;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Filament\Support\SiteActions;
 use App\Filament\Widgets\ContentOverviewWidget;
@@ -50,7 +51,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => (string) config('app.name'))
             ->login()
             ->profile(EditProfile::class)
-            ->passwordReset()
+            ->passwordReset(RequestPasswordReset::class)
             // Two-factor authentication with an app (Google Authenticator, 1Password, ...), with recovery codes
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable(),

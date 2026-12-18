@@ -42,7 +42,11 @@ class Installer
     /**
      * @param  array{url: string, owner: string, email: string, password: string, admin_path: string, admin_locale: string,
      *     default_language: string, languages: list<string>, db_host: string, db_port: int, db_database: string,
-     *     db_username: string, db_password: string, force_https: bool, strip_www: bool, demo: bool}  $data
+     *     db_username: string, db_password: string, force_https: bool, strip_www: bool, demo: bool,
+     *     probe_url: string, strict_probe: bool}  $data  probe_url: the address of the request that runs the installer,
+     *     never the "url" of the form (whoever fills it in could point it at a host that does not answer);
+     *     strict_probe: core/ must be found protected, as when the installation key is asked (with core/ readable
+     *     the key file would be readable too)
      * @return bool true if the database already contained an installation (content kept)
      */
     public function install(array $data): bool
@@ -50,8 +54,14 @@ class Installer
         $url = rtrim($data['url'], '/');
 
         // 1) The code must not be reachable from the browser (server without .htaccess support?)
-        if ($this->probe->check($url) === CoreProbe::EXPOSED) {
+        $core = $this->probe->check(rtrim($data['probe_url'], '/'));
+
+        if ($core === CoreProbe::EXPOSED) {
             throw new InstallException((string) __('install.errors.core_exposed'));
+        }
+
+        if ($data['strict_probe'] && ! in_array($core, [CoreProbe::PROTECTED, CoreProbe::NOT_APPLICABLE], true)) {
+            throw new InstallException((string) __('install.errors.core_unknown', ['url' => rtrim($data['probe_url'], '/').'/core/VERSION']));
         }
 
         // 2) Database

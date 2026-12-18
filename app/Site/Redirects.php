@@ -61,8 +61,14 @@ final class Redirects
 
         // Redirect of a prefix: the rest of the path is kept
         if ($redirect->from_path !== $path && ! str_starts_with($target, 'http')) {
-            $rest = substr($path, strlen($redirect->from_path));
-            $target = rtrim($target, '/').implode('/', array_map('rawurlencode', explode('/', $rest)));
+            // Empty segments dropped: "/old%2F%2Fevil.example" must not become "//evil.example" (another host)
+            $rest = array_filter(explode('/', substr($path, strlen($redirect->from_path))), fn (string $segment): bool => $segment !== '');
+            $target = rtrim($target, '/').($rest === [] ? '' : '/'.implode('/', array_map('rawurlencode', $rest)));
+        }
+
+        // A local target always starts with exactly one slash
+        if (! str_starts_with($target, 'http')) {
+            $target = '/'.ltrim($target, '/\\');
         }
 
         return [$target, $redirect->status_code];
