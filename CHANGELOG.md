@@ -2,6 +2,36 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.6.1] — 2026-12-18
+
+Security release, from an audit of 2.6.0: the installer, theme updates and hand-uploaded packages check what they
+trust more strictly, and a few small leaks on the site and in the admin are closed.
+
+### Security
+- **Installer**: the check that `core/` cannot be reached from the browser used the address typed in the form, which
+  could point to a host that does not answer. It now uses the address of the request, and with a database on another
+  server (when the installation key is asked) `core/` must be found protected, or the installation stops.
+- **Theme updates** install only the theme being updated, at the version of its release and newer than the installed
+  one: the package of an unsigned theme could also replace another, signed theme (even the active one), and an older
+  signed package could be published again under a higher version.
+- A package **uploaded by hand** with the name of one downloaded from GitHub no longer inherits its "signed" mark
+  (automatic updates install only signed packages).
+- The admin **password reset** form gives the same answer whether the email belongs to an administrator or not, and
+  generated links (the reset link included) always use `APP_URL`, also when `APP_ENV` is not `production` (only local
+  development and the tests use the address of the request).
+- A redirect of a prefix to `/` could send `/old%2F%2Fother.example` to another site: redirects stay on the site.
+- The page of a project no longer shows the role and organization of a **hidden experience**.
+
+### Fixed
+- A page rendered while its content was changing could be stored in the page cache after the change and stay on the
+  site for up to six hours: it is no longer stored.
+- The npm lockfile check refuses lockfiles without a `packages` section.
+
+### Changed
+- `docs/INSTALL.md` and `SECURITY.md` state the accepted risk of the installer with the database on `localhost`
+  (no installation key: on shared hosting, another customer of the same MySQL server could complete an installation
+  left open), and `release.yml` says what guards the signing key (tag ruleset and release environment).
+
 ## [2.6.0] — 2026-12-17
 
 Featured items finally show on the site, every content form in the admin reads the same way, and shared links get
