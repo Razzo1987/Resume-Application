@@ -715,3 +715,49 @@ it('installs the updates of a theme that declares its keys only with a valid sig
     $fake($release);
     expect(app(ThemeUpdates::class)->update('demo-pro')['theme']->version)->toBe('1.2.0');
 });
+
+/**
+ * GitHub with one release of demo-pro whose package is $package.
+ */
+function fakeThemeRelease(string $version, string $package): void
+{
+    Http::fake(fn (Request $request) => match (true) {
+        str_contains($request->url(), '/releases?') => Http::response([themeRelease('demo-pro', $version)]),
+        str_ends_with($request->url(), '-sha') || str_ends_with($request->url(), '.sha256') => Http::response(hash('sha256', $package)."  demo-pro-{$version}.zip"),
+        default => Http::response($package),
+    });
+}
+
+it('refuses a theme update whose package also contains another theme', function () {
+    [$manifest, $files] = variantTheme();
+    app(ThemeInstaller::class)->install(themeZip($manifest, $files));
+    [$other, $otherFiles] = variantTheme(name: 'other-theme');
+    app(ThemeInstaller::class)->install(themeZip($other, $otherFiles, folder: 'other-theme'));
+
+    // The release of demo-pro also brings a new "other-theme" (which could be the active, signed theme)
+    [$next, $nextFiles] = variantTheme(version: '1.2.0');
+    [$evil, $evilFiles] = variantTheme(name: 'other-theme', version: '6.6.6');
+    fakeThemeRelease('1.2.0', (string) file_get_contents(bundleZip([[$next, $nextFiles], [$evil, $evilFiles]])));
+    app(ThemeUpdates::class)->check();
+
+    expect(fn () => app(ThemeUpdates::class)->update('demo-pro'))
+        ->toThrow(ThemeException::class, __('admin.themes.updates.errors.wrong_package', ['theme' => 'demo-pro']));
+
+    expect(app(ThemeManager::class)->get('other-theme')->version)->toBe('1.0.0')
+        ->and(app(ThemeManager::class)->get('demo-pro')->version)->toBe('1.0.0');
+});
+
+it('refuses a theme update whose package is not the version of the release', function (string $packaged) {
+    [$manifest, $files] = variantTheme(version: '1.1.0');
+    app(ThemeInstaller::class)->install(themeZip($manifest, $files));
+
+    // An older (signed) package attached to a release with a higher tag
+    [$old, $oldFiles] = variantTheme(version: $packaged);
+    fakeThemeRelease('9.9.9', (string) file_get_contents(themeZip($old, $oldFiles)));
+    app(ThemeUpdates::class)->check();
+
+    expect(fn () => app(ThemeUpdates::class)->update('demo-pro'))->toThrow(ThemeException::class, __('admin.themes.updates.errors.wrong_version', [
+        'theme' => 'demo-pro', 'version' => $packaged, 'release' => '9.9.9',
+    ]));
+    expect(app(ThemeManager::class)->get('demo-pro')->version)->toBe('1.1.0');
+})->with(['older' => '1.0.0', 'same' => '1.1.0']);

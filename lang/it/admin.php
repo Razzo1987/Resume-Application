@@ -317,7 +317,8 @@ return [
             'errors' => [
                 'none' => 'Nessun aggiornamento disponibile per questo tema.',
                 'no_package' => 'La release :version non contiene il pacchetto del tema.',
-                'wrong_package' => 'Il pacchetto scaricato non contiene il tema :theme.',
+                'wrong_package' => 'Il pacchetto scaricato deve contenere solo il tema :theme.',
+                'wrong_version' => 'Il pacchetto scaricato contiene la versione :version del tema :theme invece della :release, oppure una versione non più recente di quella installata.',
             ],
             'mail' => [
                 'subject' => 'tema :theme: disponibile la versione :version',

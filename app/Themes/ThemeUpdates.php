@@ -339,14 +339,23 @@ class ThemeUpdates
                 }
             }
 
-            $results = collect($this->installer->installAll($file));
-            $result = $results->first(fn (array $result): bool => $result['theme']->name === $name);
+            // Before anything is written: only this theme, at the version of the release and newer than the installed
+            // one. Otherwise the package of a theme could replace another theme (bypassing its signing keys), or an
+            // older signed package could be published again under a higher tag to bring back a fixed flaw.
+            $contents = $this->installer->inspectAll($file);
 
-            if ($result === null) {
+            if (count($contents) !== 1 || $contents[0]->name !== $name) {
                 throw new ThemeException((string) __('admin.themes.updates.errors.wrong_package', ['theme' => $name]));
             }
 
-            return $result;
+            if ($contents[0]->version !== $release->version
+                || ! version_compare($contents[0]->version, $this->themes->get($name)->version, '>')) {
+                throw new ThemeException((string) __('admin.themes.updates.errors.wrong_version', [
+                    'theme' => $name, 'version' => $contents[0]->version, 'release' => $release->version,
+                ]));
+            }
+
+            return $this->installer->install($file);
         } catch (ConnectionException) {
             throw new ThemeException((string) __('admin.updates.errors.unreachable'));
         } catch (RuntimeException $exception) {
