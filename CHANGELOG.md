@@ -4,9 +4,28 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [2.6.2] — 2026-12-30
+
+Security release: updates the PHP dependencies for the advisories published between December 21 and 29, the most
+serious a remote code execution in Livewire, the library the admin is built on. Updating is recommended.
+
+### Security
+- **Livewire 4.4.14** (GHSA-cj62-77f8-5j8p, critical): remote code execution through paginated components in
+  Livewire 4.3.2–4.4.13.
+- egulias/email-validator 4.0.7 (SMTP command injection through crafted addresses),
+  kirschbaum-development/eloquent-power-joins 4.4.1 (SQL injection), nette/php-generator 4.2.7, openspout 4.33.2,
+  nesbot/carbon 3.17.0, nette/utils 4.1.7 and league/commonmark 2.12.1 (memory exhaustion with crafted Markdown, used
+  only for the release notes in the admin *Updates* page).
+
 ### Fixed
+- Uploading a new image over the current one in an image field (cover of an article, project image, logo…) removed
+  the old image but did not save the new one: fixed in Filament 5.12.7.
 - The progress page of the update showed the apostrophes of its texts as `&#039;` (e.g. "completo l&#039;aggiornamento")
   in the messages written by its script.
+
+### Changed
+- Laravel 13.50.0, Filament 5.12.7 and the other PHP dependencies at their current patch releases; Vite 8.4.5,
+  Playwright 1.66.1 and the other build and test tools.
 
 ## [2.6.1] — 2026-12-18
 
